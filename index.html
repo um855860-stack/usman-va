@@ -18,7 +18,7 @@
     <meta name="twitter:image" content="https://usman-malik.vercel.app/assets/images/hero/WhatsApp%20Image%202026-10-15%20at%202.51.14%20PM.jpeg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="icon" href="./assets/images/favicon.ico" sizes="any">
@@ -27,9 +27,10 @@
     <link rel="stylesheet" href="./assets/css/main.css">
 </head>
 <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
 
-    <nav class="site-nav">
-        <div class="container nav-container">
+    <nav class="site-nav" aria-label="Primary navigation">
+        <div class="nav-container">
             <a href="#about" class="nav-brand" aria-label="Malik M. Usman homepage">
                 <span class="brand-avatar">MU</span>
                 <span class="brand-text">
@@ -116,11 +117,11 @@
                         Amazon seller growth partner
                     </span>
                 </div>
-                <h1>Malik M.<span class="hero-name-highlight">Usman.</span></h1>
+                <h1>Malik M. <span class="hero-name-highlight">Usman.</span></h1>
                 <h2>Amazon Virtual Assistant &amp; Growth Specialist</h2>
                 <p>Running an Amazon store means a lot of moving parts. I help with product research, listings, PPC and day-to-day tasks, so you can make clear decisions without juggling everything alone.</p>
                 <div class="hero-actions">
-                    <a href="https://wa.me/923009685659" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-haptic data-tooltip="Open WhatsApp and start a conversation">
+                    <a href="https://wa.me/923009685659" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-haptic>
                         <i class="fab fa-whatsapp"></i> Let’s talk
                     </a>
                     <a href="#services" class="btn btn-secondary" data-haptic>
@@ -140,6 +141,8 @@
                         alt="Malik M. Usman"
                         class="profile-img is-active"
                         draggable="false"
+                        fetchpriority="high"
+                        decoding="async"
                     >
                     <img
                         src="./assets/images/hero/WhatsApp%20Image%202026-10-15%20at%202.51.14%20PM.jpeg"
@@ -147,7 +150,9 @@
                         aria-hidden="true"
                         class="profile-img"
                         draggable="false"
+                        decoding="async"
                     >
+                    <span class="profile-curved-glass" aria-hidden="true"></span>
                 </div>
                 <div class="profile-badge-floating">
                     <span class="badge-icon"><i class="fas fa-award"></i></span>
@@ -160,6 +165,7 @@
         </div>
     </header>
 
+    <main id="main-content">
     <section id="about-me">
         <div class="container">
             <div class="section-header">
@@ -406,7 +412,7 @@
                 <div class="consultation-panel">
                     <h3>Let’s find a good next step</h3>
                     <p>Fill in the form with whatever context you’re comfortable sharing. It’s a starting point, not a commitment.</p>
-                    <form class="inquiry-form" action="mailto:malik.usman.va@gmail.com" method="post" enctype="text/plain">
+                    <form class="inquiry-form">
                         <div class="form-row">
                             <label>Full Name <span class="required-mark">*</span>
                                 <input type="text" name="name" autocomplete="name" placeholder="Your full name" required>
@@ -457,23 +463,26 @@
                         <label>Message <span class="required-mark">*</span>
                             <textarea name="message" placeholder="What’s happening with your store, and what would you like help with?" required></textarea>
                         </label>
-                        <button type="submit" class="btn btn-primary btn-submit" data-haptic data-tooltip="Open your email app with this message ready">
-                            <i class="fas fa-paper-plane"></i> <span>Send Inquiry</span>
-                        </button>
-                        <p class="form-note">Your email app will open with the message ready to send. I’ll reply personally.</p>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-whatsapp btn-whatsapp-submit" data-haptic>
+                                <i class="fab fa-whatsapp"></i> <span>Send via WhatsApp</span>
+                            </button>
+                        </div>
+                        <p class="form-note">WhatsApp will open with your details ready to send. I’ll reply personally.</p>
                         <p class="form-status" aria-live="polite"></p>
                     </form>
                 </div>
             </div>
         </div>
     </section>
+    </main>
 
     <a href="https://wa.me/923009685659" target="_blank" rel="noopener noreferrer" class="mobile-floating-whatsapp" aria-label="Chat on WhatsApp" data-haptic>
         <i class="fab fa-whatsapp"></i>
         <span>Chat with Usman</span>
     </a>
 
-    <button type="button" class="scroll-top-button" aria-label="Back to top" title="Back to top" data-haptic data-tooltip="Back to top">
+    <button type="button" class="scroll-top-button" aria-label="Back to top" data-haptic data-tooltip="Back to top">
         <svg class="scroll-progress-ring" viewBox="0 0 64 64" aria-hidden="true">
             <circle class="scroll-progress-track" cx="32" cy="32" r="28"></circle>
             <circle class="scroll-progress-value" cx="32" cy="32" r="28"></circle>
@@ -483,7 +492,7 @@
 
     <footer>
         <div class="container">
-            <p>&copy; 2026 Malik M. Usman. All Rights Reserved.</p>
+            <p>&copy; <span id="copyright-year">2026</span> Malik M. Usman. All Rights Reserved.</p>
         </div>
     </footer>
 

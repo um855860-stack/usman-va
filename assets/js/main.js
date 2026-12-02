@@ -1,12 +1,12 @@
-const hapticElements = document.querySelectorAll('a, button, summary, input, select, textarea');
 const inquiryForm = document.querySelector('.inquiry-form');
 const formStatus = document.querySelector('.form-status');
 const navSlogan = document.querySelector('.nav-slogan');
 const profileFrame = document.querySelector('.profile-frame');
-const profileImages = [...profileFrame.querySelectorAll('.profile-img')];
-const serviceDetailSection = document.querySelector('#service-detail');
+const profileImages = profileFrame ? [...profileFrame.querySelectorAll('.profile-img')] : [];
 const scrollTopButton = document.querySelector('.scroll-top-button');
 const scrollProgressRing = document.querySelector('.scroll-progress-value');
+const floatingWhatsApp = document.querySelector('.mobile-floating-whatsapp');
+const contactSection = document.querySelector('#contact');
 const scrollProgressCircumference = 2 * Math.PI * 28;
 const slogans = [
     'Smart growth. Steady support.',
@@ -27,10 +27,13 @@ const updateScrollProgress = () => {
     const progress = scrollableDistance > 0
         ? Math.min(Math.max(window.scrollY / scrollableDistance, 0), 1)
         : 0;
-    scrollProgressRing.style.strokeDashoffset = `${scrollProgressCircumference * (1 - progress)}`;
+    if (scrollProgressRing) {
+        scrollProgressRing.style.strokeDashoffset = `${scrollProgressCircumference * (1 - progress)}`;
+    }
 
-    const hasReachedThirdSection = serviceDetailSection.getBoundingClientRect().top < window.innerHeight;
-    scrollTopButton.classList.toggle('is-visible', hasReachedThirdSection);
+    if (scrollTopButton) {
+        scrollTopButton.classList.toggle('is-visible', window.scrollY > 400);
+    }
 };
 
 const scheduleScrollProgressUpdate = () => {
@@ -42,12 +45,14 @@ const scheduleScrollProgressUpdate = () => {
 window.addEventListener('scroll', scheduleScrollProgressUpdate, { passive: true });
 window.addEventListener('resize', scheduleScrollProgressUpdate);
 
-scrollTopButton.addEventListener('click', () => {
-    window.scrollTo({
-        top: 0,
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+if (scrollTopButton) {
+    scrollTopButton.addEventListener('click', () => {
+        window.scrollTo({
+            top: 0,
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+        });
     });
-});
+}
 
 scheduleScrollProgressUpdate();
 
@@ -348,9 +353,9 @@ const loadHeroImages = async () => {
         const currentPath = new URL(activeImage.src).pathname;
         currentIndex = imagePaths.findIndex((imagePath) => new URL(imagePath, document.baseURI).pathname === currentPath);
 
-        if (currentIndex === -1) {
-            imagePaths.unshift(activeImage.src);
+        if (currentIndex === -1 && imagePaths.length > 0) {
             currentIndex = 0;
+            activeImage.src = imagePaths[0];
         }
 
         if (imagePaths.length >= 2 && profileImages.length === 2) {
@@ -365,11 +370,13 @@ const loadHeroImages = async () => {
     }
 };
 
-loadHeroImages();
+if (profileFrame && profileImages.length > 0) {
+    loadHeroImages();
+}
 
-// Dynamic Ripple Effect & Touch Feedback on buttons
+// Dynamic Ripple Effect & Touch Feedback on buttons (excludes .scroll-top-button so SVG ring isn't clipped)
 document.addEventListener('pointerdown', (e) => {
-    const target = e.target.closest('.btn, .nav-cta-btn, .mobile-floating-whatsapp, .scroll-top-button, .mobile-nav-toggle, .mobile-nav-close');
+    const target = e.target.closest('.btn, .nav-cta-btn, .mobile-floating-whatsapp, .mobile-nav-toggle, .mobile-nav-close');
     if (!target) return;
 
     if ('vibrate' in navigator) {
@@ -393,45 +400,56 @@ document.addEventListener('pointerdown', (e) => {
     setTimeout(() => ripple.remove(), 650);
 });
 
-// Form submission handler with visual button feedback
-const submitBtn = inquiryForm.querySelector('button[type="submit"]');
-const submitOriginalHTML = submitBtn ? submitBtn.innerHTML : '';
+// Prevent selecting past dates in Preferred Date input
+const preferredDateInput = inquiryForm ? inquiryForm.querySelector('input[name="date"]') : null;
+if (preferredDateInput) {
+    const now = new Date();
+    const localToday = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+    preferredDateInput.min = localToday;
+}
 
-inquiryForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const formData = new FormData(inquiryForm);
-    const subject = `Amazon support inquiry from ${formData.get('name')}`;
-    const body = [
-        `Name: ${formData.get('name')}`,
-        `Email: ${formData.get('email')}`,
-        `Phone / WhatsApp: ${formData.get('phone')}`,
-        `Business type: ${formData.get('business_type')}`,
-        `Service: ${formData.get('service')}`,
-        `Preferred date: ${formData.get('date')}`,
-        `Preferred time slot: ${formData.get('time_slot')}`,
-        '',
-        formData.get('message')
-    ].join('\n');
+// Form submission handler (Direct WhatsApp; Web3Forms email can be added once access key is ready)
+const whatsappSubmitBtn = inquiryForm ? inquiryForm.querySelector('.btn-whatsapp-submit') : null;
+const whatsappOriginalHTML = whatsappSubmitBtn ? whatsappSubmitBtn.innerHTML : '';
 
-    if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> <span>Opening Email Client...</span>';
-        if (formStatus) formStatus.textContent = 'Preparing your message...';
+const setFormStatus = (message, isError = false) => {
+    if (!formStatus) return;
+    formStatus.textContent = message;
+    formStatus.classList.toggle('is-error', isError);
+};
 
-        setTimeout(() => {
-            submitBtn.innerHTML = '<i class="fas fa-check"></i> <span>Ready in Email App!</span>';
-            if (formStatus) formStatus.textContent = 'Your email client has opened. Send the message to connect!';
-            window.location.href = `mailto:malik.usman.va@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+if (inquiryForm) {
+    inquiryForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!inquiryForm.reportValidity()) return;
 
-            setTimeout(() => {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = submitOriginalHTML;
-            }, 3500);
-        }, 700);
-    } else {
-        window.location.href = `mailto:malik.usman.va@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    }
-});
+        const formData = new FormData(inquiryForm);
+        const whatsappMessage = [
+            'Hi Malik Usman, I have an Amazon store inquiry:',
+            '',
+            `*Name:* ${formData.get('name')}`,
+            `*Email:* ${formData.get('email')}`,
+            `*Phone / WhatsApp:* ${formData.get('phone')}`,
+            `*Business Type:* ${formData.get('business_type')}`,
+            `*Service Needed:* ${formData.get('service')}`,
+            `*Preferred Date:* ${formData.get('date')}`,
+            `*Time Slot:* ${formData.get('time_slot')}`,
+            '',
+            `*Message:*\n${formData.get('message')}`
+        ].join('\n');
+
+        const whatsappUrl = `https://wa.me/923009685659?text=${encodeURIComponent(whatsappMessage)}`;
+        window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+
+        if (whatsappSubmitBtn) {
+            whatsappSubmitBtn.innerHTML = '<i class="fas fa-check"></i> <span>Opened WhatsApp!</span>';
+            window.setTimeout(() => {
+                whatsappSubmitBtn.innerHTML = whatsappOriginalHTML;
+            }, 3000);
+        }
+        setFormStatus('WhatsApp opened with your details ready to send.');
+    });
+}
 
 // Mobile navigation drawer handling
 const mobileNavToggle = document.querySelector('.mobile-nav-toggle');
@@ -450,19 +468,24 @@ const openMobileMenu = () => {
     }
     mobileNavMenu.setAttribute('aria-hidden', 'false');
     document.body.classList.add('menu-locked');
+    if (floatingWhatsApp) floatingWhatsApp.classList.add('is-hidden');
 };
 
-const closeMobileMenu = () => {
+const closeMobileMenu = (restoreFocus = false) => {
     if (!mobileNavMenu) return;
     mobileNavMenu.classList.remove('is-open');
     if (mobileNavBackdrop) mobileNavBackdrop.classList.remove('is-open');
     if (mobileNavToggle) {
         mobileNavToggle.classList.remove('is-active');
         mobileNavToggle.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) mobileNavToggle.focus();
     }
     mobileNavMenu.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('menu-locked');
+    if (floatingWhatsApp && !isContactInView) floatingWhatsApp.classList.remove('is-hidden');
 };
+
+let isContactInView = false;
 
 if (mobileNavToggle) {
     mobileNavToggle.addEventListener('click', () => {
@@ -476,21 +499,68 @@ if (mobileNavToggle) {
 }
 
 if (mobileNavClose) {
-    mobileNavClose.addEventListener('click', closeMobileMenu);
+    mobileNavClose.addEventListener('click', () => closeMobileMenu(true));
 }
 
 if (mobileNavBackdrop) {
-    mobileNavBackdrop.addEventListener('click', closeMobileMenu);
+    mobileNavBackdrop.addEventListener('click', () => closeMobileMenu(false));
 }
 
 mobileNavLinks.forEach((link) => {
     link.addEventListener('click', () => {
-        closeMobileMenu();
+        closeMobileMenu(false);
     });
 });
 
 window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && mobileNavMenu && mobileNavMenu.classList.contains('is-open')) {
-        closeMobileMenu();
+        closeMobileMenu(true);
     }
 });
+
+// Hide floating WhatsApp pill when Contact section is visible so it never overlaps the form
+if (floatingWhatsApp && contactSection && 'IntersectionObserver' in window) {
+    const contactObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            isContactInView = entry.isIntersecting;
+            const menuOpen = mobileNavMenu && mobileNavMenu.classList.contains('is-open');
+            floatingWhatsApp.classList.toggle('is-hidden', isContactInView || menuOpen);
+        });
+    }, { threshold: 0.12 });
+    contactObserver.observe(contactSection);
+}
+
+// Scroll-spy: highlight active section in desktop nav & mobile drawer
+const allNavLinks = document.querySelectorAll('.nav-links a[href^="#"], .mobile-nav-link[href^="#"]');
+const observedSections = [...document.querySelectorAll('header[id], section[id]')];
+
+if (allNavLinks.length > 0 && observedSections.length > 0 && 'IntersectionObserver' in window) {
+    const setActiveLink = (id) => {
+        allNavLinks.forEach((link) => {
+            const isMatch = link.getAttribute('href') === `#${id}`;
+            link.classList.toggle('is-active', isMatch);
+            if (isMatch) {
+                link.setAttribute('aria-current', 'location');
+            } else {
+                link.removeAttribute('aria-current');
+            }
+        });
+    };
+
+    const sectionObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                const targetId = entry.target.id === 'about-me' ? 'about' : entry.target.id;
+                setActiveLink(targetId);
+            }
+        });
+    }, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
+
+    observedSections.forEach((section) => sectionObserver.observe(section));
+}
+
+// Keep footer copyright year current
+const copyrightYear = document.querySelector('#copyright-year');
+if (copyrightYear) {
+    copyrightYear.textContent = String(Math.max(2026, new Date().getFullYear()));
+}
