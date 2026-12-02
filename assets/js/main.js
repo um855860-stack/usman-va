@@ -424,19 +424,22 @@ if (inquiryForm) {
         if (!inquiryForm.reportValidity()) return;
 
         const formData = new FormData(inquiryForm);
-        const whatsappMessage = [
+        const preferredDate = String(formData.get('date') || '').trim();
+        const timeSlot = String(formData.get('time_slot') || '').trim();
+        const lines = [
             'Hi Malik Usman, I have an Amazon store inquiry:',
             '',
             `*Name:* ${formData.get('name')}`,
             `*Email:* ${formData.get('email')}`,
             `*Phone / WhatsApp:* ${formData.get('phone')}`,
             `*Business Type:* ${formData.get('business_type')}`,
-            `*Service Needed:* ${formData.get('service')}`,
-            `*Preferred Date:* ${formData.get('date')}`,
-            `*Time Slot:* ${formData.get('time_slot')}`,
-            '',
-            `*Message:*\n${formData.get('message')}`
-        ].join('\n');
+            `*Service Needed:* ${formData.get('service')}`
+        ];
+        if (preferredDate) lines.push(`*Preferred Date:* ${preferredDate}`);
+        if (timeSlot) lines.push(`*Time Slot:* ${timeSlot}`);
+        lines.push('', `*Message:*\n${formData.get('message')}`);
+
+        const whatsappMessage = lines.join('\n');
 
         const whatsappUrl = `https://wa.me/923009685659?text=${encodeURIComponent(whatsappMessage)}`;
         window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
@@ -450,6 +453,36 @@ if (inquiryForm) {
         setFormStatus('WhatsApp opened with your details ready to send.');
     });
 }
+
+// 1-Click Copy Email button
+document.querySelectorAll('.copy-email-btn').forEach((btn) => {
+    const originalHTML = btn.innerHTML;
+    btn.addEventListener('click', async () => {
+        const email = btn.getAttribute('data-copy-email') || 'malik.usman.va@gmail.com';
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(email);
+            } else {
+                const tempInput = document.createElement('textarea');
+                tempInput.value = email;
+                tempInput.style.position = 'fixed';
+                tempInput.style.opacity = '0';
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                tempInput.remove();
+            }
+            btn.classList.add('is-copied');
+            btn.innerHTML = '<i class="fas fa-check"></i> <span>Copied!</span>';
+            window.setTimeout(() => {
+                btn.classList.remove('is-copied');
+                btn.innerHTML = originalHTML;
+            }, 2200);
+        } catch (err) {
+            console.error('Copy failed:', err);
+        }
+    });
+});
 
 // Mobile navigation drawer handling
 const mobileNavToggle = document.querySelector('.mobile-nav-toggle');
