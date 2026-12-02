@@ -564,3 +564,49 @@ const copyrightYear = document.querySelector('#copyright-year');
 if (copyrightYear) {
     copyrightYear.textContent = String(Math.max(2026, new Date().getFullYear()));
 }
+
+// Scroll-triggered staggered reveals
+const revealTargets = document.querySelectorAll('[data-reveal]');
+if (revealTargets.length > 0) {
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+        revealTargets.forEach((el) => el.classList.add('is-revealed'));
+    } else {
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            let staggerIndex = 0;
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                const el = entry.target;
+                el.style.transitionDelay = `${Math.min(staggerIndex * 70, 280)}ms`;
+                el.classList.add('is-revealed');
+                observer.unobserve(el);
+                staggerIndex += 1;
+            });
+        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+
+        revealTargets.forEach((el) => revealObserver.observe(el));
+    }
+}
+
+// Subtle cursor-tracking spotlight glow on desktop bento/tier/dashboard cards
+if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('[data-spotlight]').forEach((card) => {
+        card.addEventListener('pointermove', (event) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mouse-x', `${event.clientX - rect.left}px`);
+            card.style.setProperty('--mouse-y', `${event.clientY - rect.top}px`);
+        });
+    });
+}
+
+// Pre-select matching service in Contact form when clicking an Engagement tier CTA
+const serviceSelect = inquiryForm ? inquiryForm.querySelector('select[name="service"]') : null;
+document.querySelectorAll('[data-select-service]').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+        if (!serviceSelect) return;
+        const desired = trigger.getAttribute('data-select-service');
+        const option = [...serviceSelect.options].find((opt) => opt.textContent.trim() === desired);
+        if (option) {
+            serviceSelect.value = option.value;
+        }
+    });
+});
